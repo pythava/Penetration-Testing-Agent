@@ -2,10 +2,11 @@ from memory.memory import Memory
 from llm.prompt.persona_prompt import system_prompt
 from llm.prompt.memory_prompt import memory_system_prompt
 from llm.request_llm import requests_llm
-from tools import bash
+from tools import bash, web_fetch
 from config import persona_model_name
 from agent.memory import memory_agent_main
 from monitor.logger import logging
+from web_test.client_test import put_agent_bot, read_input
 
 import json
 
@@ -32,6 +33,7 @@ def persona_agent_main(persona_content):
 
         if response_req_persona_msg.get("reasoning") != None or response_req_persona_msg.get("reasoning") != "":
             print(f"{persona_model_name}'s Thinks : {response_req_persona_msg.get("reasoning")}")
+            put_agent_bot(f"{persona_model_name}'s Thinks : {response_req_persona_msg.get("reasoning")}", "reason")
             logging(f"Persona가 생각함 : {response_req_persona_msg.get("reasoning")}")
 
         if response_req_persona_msg.get("content") != "":
@@ -42,22 +44,40 @@ def persona_agent_main(persona_content):
             elif persona_response_action == "tools":
                 persona_response_tools = response_persona_content.get("tool")
                 print(f"Persona use Tool : {persona_response_tools}\n")
+                
+                print(f"persona Calling Tool {persona_response_tools} : {persona_response_input}\n")
+                put_agent_bot(f"persona Calling Tool {persona_response_tools} : {persona_response_input}\n", "tool")
 
                 if persona_response_tools == "bash":
-
-                    print(f"persona Calling Tool Bash : {persona_response_input}\n")
-
                     persona_response_timeout = response_persona_content.get("timeout")
                     return_result_bash_tool = bash.bash_main(persona_response_input, int(persona_response_timeout))
 
                     print(f"Result bash tools : {return_result_bash_tool}\n")
+                    put_agent_bot(f"Result bash tools : {return_result_bash_tool}\n", "tool")
+                    logging(f"Bash Tool result : {return_result_bash_tool}")
 
                     persona_messages.append({"role": "user", "content": f"[Result_bash_tool] : {return_result_bash_tool}"})
+                elif persona_response_tools == "webfetch":
+                    persona_response_network_include = response_persona_content.get("network")
+                    if persona_response_network_include != None:
+                        persona_response_network_include_bool = True if persona_response_network_include.lower() == "true" else False
+                    else:
+                        persona_response_network_include_bool = False
+
+                    return_result_webfetch_tool = web_fetch.web_fetch_main(persona_response_input, persona_response_network_include_bool)
+
+                    print(f"Result web_fetch tools : {return_result_webfetch_tool}\n")
+                    put_agent_bot(f"Result web_fetch tools : {return_result_webfetch_tool}\n", "tool")
+                    logging(f"Web_fetch Tool result : {return_result_webfetch_tool}")
+
+                    persona_messages.append({"role": "user", "content": f"[Result_bash_tool] : {return_result_webfetch_tool}"})
+                
                 else:
                     persona_messages.append({"role": "user", "content": f"[Result_tool_request] : Error 그런 툴은 없다 이눔아"})
 
             elif persona_response_action == "memory":
                 print(f"{persona_model_name} - persona calling Memroy : {persona_response_action} {persona_response_input}\n")
+                put_agent_bot(f"{persona_model_name} - persona calling Memroy : {persona_response_action} {persona_response_input}\n", "tool")
                 response_memory_agent = memory_agent_main(memory_messages, persona_response_input, persona_memory)
                 persona_messages.append({"role": "user", "content": f"[memory agent result] : {response_memory_agent}"})
             else:

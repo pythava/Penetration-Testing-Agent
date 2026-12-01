@@ -38,7 +38,7 @@ def memory_agent_main(memory_messages, memory_req_content, sub_memory):
             elif memory_response_work == "get_all":
                 return_result_memory = sub_memory.get_all()
             elif memory_response_work == "delete":
-                return_result_memory = sub_memory.delete(memory_response_branch, memory_response_input)
+                return_result_memory = sub_memory.delete(memory_response_input)
         elif memory_response_action == "main":
             if memory_response_work == "add":
                 return_result_memory = main_mem.add(memory_response_branch, memory_response_input)
@@ -47,7 +47,7 @@ def memory_agent_main(memory_messages, memory_req_content, sub_memory):
             elif memory_response_work == "get_all":
                 return_result_memory = main_mem.get_all()
             elif memory_response_work == "delete":
-                return_result_memory = main_mem.delete(memory_response_branch)
+                return_result_memory = main_mem.delete(memory_response_input)
         elif memory_response_action == "both":
             if memory_response_work == "add":
                 return_result_memory1 = sub_memory.add(memory_response_branch, memory_response_input)
@@ -59,8 +59,8 @@ def memory_agent_main(memory_messages, memory_req_content, sub_memory):
                 return_result_memory1 = sub_memory.get_all()
                 return_result_memory2 = main_mem.get_all()
             elif memory_response_work == "delete":
-                return_result_memory1 = sub_memory.delete(memory_response_branch, memory_response_input)
-                return_result_memory2 = main_mem.delete(memory_response_branch)
+                return_result_memory1 = sub_memory.delete(memory_response_input)
+                return_result_memory2 = main_mem.delete(memory_response_input)
 
         if memory_response_action == "both":
             memory_messages.append({"role": "user", "content": f"[action 결과]: <sub mem> : {return_result_memory1} <main mem> : {return_result_memory2}"})

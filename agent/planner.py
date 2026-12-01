@@ -6,6 +6,7 @@ from agent.persona import persona_agent_main
 from memory.memory import main_mem
 from config import planner_model_name
 from monitor.logger import logging
+from web_test.client_test import put_agent_bot, read_input
 
 import json
 
@@ -16,7 +17,9 @@ def main():
     memory_messages = [{"role": "system", "content": memory_system_prompt}]
 
     while True:
-        user_input = input(f"{planner_model_name}> ")
+        #user_input = input(f"{planner_model_name}> ")
+        user_input = read_input()
+        print(user_input)
         logging(f"유저가 Planner를 호출합니다 | User -> Planner : {user_input}")
         print("\n")
 
@@ -30,6 +33,7 @@ def main():
 
             if response_req_planner_msg.get("reasoning") != None or response_req_planner_msg.get("reasoning") != "":
                 print(f"{planner_model_name}'s Thinks : {response_req_planner_msg.get("reasoning")}")
+                put_agent_bot(f"{planner_model_name}'s Thinks : {response_req_planner_msg.get("reasoning")}", "reason")
                 logging(f"Planner이 생각함 : {response_req_planner_msg.get("reasoning")}")
 
             if response_req_planner_msg.get("content") != "":
@@ -38,19 +42,23 @@ def main():
 
                 if planner_response_action == "respond":
                     print(f"{planner_model_name}-Planner's Respond : {planner_response_input}\n")
+                    put_agent_bot(f"{planner_model_name}-Planner's Respond : {planner_response_input}\n", "respond")
                     logging(f"Planner의 응답 : {planner_response_input}")
                     break
                 elif planner_response_action == "memory":
                     print(f"{planner_model_name}-Planner Calling memory : {planner_response_action} | {planner_response_input}\n")
+                    put_agent_bot(f"{planner_model_name}-Planner Calling memory : {planner_response_action} | {planner_response_input}\n", "tool")
                     logging(f"Planner가 memory 에이전트를 호출했습니다 : {planner_response_input}")
                     response_memory_agent = memory_agent_main(memory_messages, planner_response_input, main_mem)
                     planner_messages.append({"role": "user", "content": f"[memory agent result] : {response_memory_agent}"})
                     logging(f"Planner의 memory 에이전트 호출 결과 : {response_memory_agent}")
                 elif planner_response_action == "persona":
                     print(f"{planner_model_name}-Planner Calling Persona : {planner_response_action} | {planner_response_input}\n")
+                    put_agent_bot(f"{planner_model_name}-Planner Calling Persona : {planner_response_action} | {planner_response_input}\n", "tool")
                     logging(f"Planner가 persona 에이전트를 호출했습니다 : {planner_response_input}")
                     response_persona_agent = persona_agent_main(planner_response_input)
                     planner_messages.append({"role": "user", "content": f"[persona agent result] : {response_persona_agent}"})
                     logging(f"Planner의 persona 에이전트 호출 결과 : {response_persona_agent}")
                 else:
                     print(f"Planner calling another action {response_req_planner_msg}\n")
+                    put_agent_bot(f"Planner calling another action {response_req_planner_msg}\n", "tool")
