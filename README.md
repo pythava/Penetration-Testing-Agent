@@ -24,7 +24,11 @@ Unauthorized use of this tool against targets without prior explicit permission 
 
 ## 📸 Demo / Architecture
 
-![Demo Screenshot](./assets/demo.png)
+### Interactive console mode
+![Demo Screenshot](./assets/demo-console.png)
+
+### Web-based interactive
+![Demo Screenshot](./assets/demo-web.png)
 
 ---
 
@@ -38,6 +42,7 @@ Penetration-Testing-Agent/
 ├── memory/     # Agent memory modules
 ├── monitor/    # Monitoring and web-related modules
 ├── tools/      # Tools used by the agent
+├── web_test/   # web manage
 ├── config.py   # config file
 ├── LICENSE
 ├── main.py     # python main start point
