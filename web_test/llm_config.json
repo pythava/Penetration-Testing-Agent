@@ -1,0 +1,23 @@
+{
+  "models": {
+    "7e731e15": {
+      "id": "7e731e15",
+      "name": "qwen3:14b",
+      "base_url": "http://127.0.0.1:11434/v1",
+      "api_key": "ollama",
+      "model_name": "qwen3:14b"
+    },
+    "e072805a": {
+      "id": "e072805a",
+      "name": "qwen2.5:14b",
+      "base_url": "http://127.0.0.1:11434/v1",
+      "api_key": "ollama",
+      "model_name": "qwen2.5:14b"
+    }
+  },
+  "agents": {
+    "planner": "7e731e15",
+    "persona": "7e731e15",
+    "memory": "e072805a"
+  }
+}

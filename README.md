@@ -28,7 +28,9 @@ Unauthorized use of this tool against targets without prior explicit permission 
 ![Demo Screenshot](./assets/demo-console.png)
 
 ### Web-based interactive
-![Demo Screenshot](./assets/demo-web.png)
+![Demo Screenshot](./assets/demo-web1.png)
+
+![Demo Screenshot](./assets/demo-web2.png)
 
 ---
 

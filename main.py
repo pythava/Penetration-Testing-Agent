@@ -15,9 +15,11 @@ for script in scripts:
         start_new_session=True,
     )
     procs.append((script, p, log_file))
+    time.sleep(1)
 
 print("웹서버 백그라운드 실행 완료")
 for script, p, _ in procs:
     print(f"  - {script} (PID: {p.pid})")
 
 planner.main()
+    

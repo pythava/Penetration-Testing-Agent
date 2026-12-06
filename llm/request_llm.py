@@ -1,23 +1,13 @@
 import requests
 from config import *
 from llm.prompt import system
+from web_test.client_test import get_agent_config
 
 def requests_llm(message_content, agent):
 
-    if agent == "planner":
-        api_key = planner_api_key
-        model_name = planner_model_name
-        base_url = planner_base_url
-    elif agent == "memory":
-        api_key = memory_api_key
-        model_name = memory_model_name
-        base_url = memory_base_url
-    elif agent == "persona":
-        api_key = persona_api_key
-        model_name = persona_model_name
-        base_url = persona_base_url
-
-
+    api_key = get_agent_config(agent)["api_key"]
+    base_url = get_agent_config(agent)["base_url"]
+    model_name = get_agent_config(agent)["model_name"]
 
     headers = {
         "Content-Type": "application/json",
