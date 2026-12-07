@@ -50,7 +50,7 @@ def main():
                     break
                 elif planner_response_action == "memory":
                     print(f"{planner_model_name}-Planner Calling memory : {planner_response_action} | {planner_response_input}\n")
-                    put_agent_bot(f"{planner_response_action} | {planner_response_input}\n", "tool")
+                    put_agent_bot(f"{planner_response_input}\n", "memory")
                     logging(f"Planner가 memory 에이전트를 호출했습니다 : {planner_response_input}")
                     response_memory_agent = memory_agent_main(memory_messages, planner_response_input, main_mem, 1)
                     planner_messages.append({"role": "user", "content": f"[memory agent result] : {response_memory_agent}"})
@@ -59,7 +59,7 @@ def main():
                         current_goal_id = max(main_mem.branches["Goal"].keys())
                 elif planner_response_action == "persona":
                     print(f"{planner_model_name}-Planner Calling Persona : {planner_response_action} | {planner_response_input}\n")
-                    put_agent_bot(f"{planner_response_action} | {planner_response_input}\n", "tool")
+                    put_agent_bot(f"{planner_response_action} | {planner_response_input}\n", "persona")
                     logging(f"Planner가 persona 에이전트를 호출했습니다 : {planner_response_input}")
                     response_persona_agent = persona_agent_main(planner_response_input, current_goal_id)
                     planner_messages.append({"role": "user", "content": f"[persona agent result] : {response_persona_agent}"})

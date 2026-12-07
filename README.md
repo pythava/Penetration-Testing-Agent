@@ -24,9 +24,6 @@ Unauthorized use of this tool against targets without prior explicit permission 
 
 ## 📸 Demo / Architecture
 
-### Interactive console mode
-![Demo Screenshot](./assets/demo-console.png)
-
 ### Web-based interactive
 ![Demo Screenshot](./assets/demo-web1.png)
 

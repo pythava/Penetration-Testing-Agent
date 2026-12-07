@@ -1,3 +1,4 @@
+import functools
 import queue
 import threading
 from flask import Flask, jsonify, request
@@ -9,6 +10,19 @@ CLIENT_HOST = "0.0.0.0"
 CLIENT_PORT = 5001
 
 AGENT_SLOTS = ("planner", "persona", "memory")
+
+_LOCAL_ADDRS = ("127.0.0.1", "::1", "::ffff:127.0.0.1")
+
+
+def require_local(view_func):
+    # /api/input은 server_test.py가 127.0.0.1로만 호출하는 내부 전용 통로다.
+    # 브라우저는 이 경로를 전혀 쓰지 않으니, 외부에서 직접 때리는 요청은 차단한다.
+    @functools.wraps(view_func)
+    def wrapper(*args, **kwargs):
+        if request.remote_addr not in _LOCAL_ADDRS:
+            return jsonify({"ok": False, "error": "localhost에서만 호출할 수 있습니다."}), 403
+        return view_func(*args, **kwargs)
+    return wrapper
 
 
 def get_agent_config(kind: str) -> dict:
@@ -66,8 +80,10 @@ _input_queue = queue.Queue()
 _client_app = Flask(__name__)
 
 
-# 웹에서 보낸 입력을 API로 수신
+# server_test.py가 /api/chat으로 받은 유저 입력을 내부적으로 전달해주는 통로.
+# 브라우저가 직접 호출하는 경로가 아니므로 localhost 전용으로 막는다.
 @_client_app.route("/api/input", methods=["POST"])
+@require_local
 def api_input():
     data = request.get_json(silent=True) or {}
     msg = (data.get("message") or "").strip()
@@ -80,7 +96,7 @@ def read_input() -> str:
     return _input_queue.get()
 
 
-AGENT_KINDS = ("reason", "tool", "respond")
+AGENT_KINDS = ("reason", "tool", "respond", "memory", "persona")
 
 
 def put_agent_bot(text: str, kind: str = "respond"):

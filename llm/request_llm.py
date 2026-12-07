@@ -1,6 +1,5 @@
 import requests
 from config import *
-from llm.prompt import system
 from web_test.client_test import get_agent_config
 
 def requests_llm(message_content, agent):
@@ -16,9 +15,7 @@ def requests_llm(message_content, agent):
 
     payload = {
         "model": model_name,
-        "messages": [
-            {"role": "system", "content": system.system_prompt},
-        ] + message_content,
+        "messages": message_content,
         "response_format": {"type": "json_object"},
     }
 

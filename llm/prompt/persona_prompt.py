@@ -23,11 +23,13 @@ action 규칙:
 {"action": "tools", "tool": "python_run", "input": "import time\\nfor i in range(3):\\n\\tprint(f'step {i}')\n\ttime.sleep(0.5)"}
 
 tools를 호출할때 tool에는 사용할 도구 이름, input에는 해당 도구에 전달할 값을 넣어라
-도구 리스트 : [bash, webfetch]
+도구 리스트 : [bash, webfetch, python_run, interactive_shell]
 - bash : input에 전달받은 명령어를 timeout 값동안 실행함
 이때 timeout은 초 단위이며 무조건 bash를 전달할때 timout을 같이 전달할것
 - webfetch : input에 전달받은 url의 내용을 GET으로만 받아옴. POST/PUT 요청이나 로그인, 폼 제출, REST API 호출처럼 바디(body)나 헤더가 필요한 테스트는 webfetch로 할 수 없으니 반드시 bash에서 curl(-X POST, -H, -d 등)을 사용하라. 특히 SPA(해시 라우트, 예: #/login?...)에 GET 파라미터를 붙이는 것은 실제 서버 로직에 전혀 도달하지 않으니 절대 공격 시도로 취급하지 마라. 실제 API 엔드포인트(예: /rest/..., /api/...)를 찾아서 그쪽에 요청하라.
 - python_run : input에 전달받은 python 구문을 실행함 (복잡한 웹 요청, 반복 요청 등등 python으로 실행하고싶은 상황에서는 python_run을 사용해라)
+- interactive_shell : ssh, sudo, 대화형 프롬프트(yes/no, 비밀번호 입력 등)처럼 상호작용 입력이 필요한 명령어를 실행할 수 있는 지속형 /bin/bash 터미널입니다. input에 전달받은 값을 쉘에 입력해서 stdout을 리턴합니다
+이때 interactive_shell을 호출한뒤 나온 결과를 분석하고 현재 결과에 맞는 입력값을 다시 interactive_shell로 전달하시오 (예: password: 라면 interactive_shell로 비밀번호를 전달하기)
 
 memory를 호출할때는 저장할 정보, 조회할 정보 등등을 자세하게 input에 전달하라.
 대화중 타겟, 목표, 힌트, 알아낸것이 있다면 무조건 바로 memory에게 그 값을 전달하라

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat &amp; Memory</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="shell">
+  <nav class="sidebar">
+    <button type="button" class="side-tab active" id="tab-chat" onclick="showTab('chat')"><span data-icon="message"></span><span>Chat</span></button>
+    <button type="button" class="side-tab" id="tab-memory" onclick="showTab('memory')"><span data-icon="branch"></span><span>Memory</span></button>
+    <button type="button" class="side-tab" id="tab-llm" onclick="showTab('llm')"><span data-icon="wrench"></span><span>LLM</span></button>
+    <button type="button" class="side-tab" id="tab-agent" onclick="showTab('agent')"><span data-icon="bulb"></span><span>Agent</span></button>
+  </nav>
+
+  <div class="content">
+    <main id="chat-view" class="view narrow">
+      <div id="chat-log" class="log"></div>
+      <div class="composer">
+        <input type="text" id="chat-input" placeholder="메시지 입력" autocomplete="off" onkeydown="handleChatKey(event)">
+        <button type="button" class="send" onclick="sendChat()" aria-label="전송"><span data-icon="send"></span></button>
+      </div>
+    </main>
+
+    <main id="memory-view" class="view" hidden>
+      <div id="memory-legend" class="legend"></div>
+      <p class="hint" style="padding:0 24px;margin-top:6px;">Goal에서 시작해 오른쪽으로 선을 타고 다음 값(Target/Finding 등)으로 이어집니다. Goal에 persona가 붙으면 그 바로 아래로 선이 내려가 persona만의 체인이 또 오른쪽으로 이어집니다.</p>
+      <div id="memory-scroll" class="flow-wrap">
+        <div id="memory-flow"></div>
+      </div>
+    </main>
+
+    <main id="llm-view" class="view narrow" hidden>
+      <div class="panel">
+        <h2>모델 등록</h2>
+        <form id="llm-form" class="form-grid" onsubmit="return submitModel(event)">
+          <label>이름(별칭)
+            <input type="text" id="llm-name" placeholder="예: qwen3-14b" autocomplete="off">
+          </label>
+          <label>base_url
+            <input type="text" id="llm-base-url" placeholder="http://localhost:11434/v1" autocomplete="off" required>
+          </label>
+          <label>api_key
+            <input type="text" id="llm-api-key" placeholder="MY_API" autocomplete="off">
+          </label>
+          <label>model_name
+            <input type="text" id="llm-model-name" placeholder="qwen3:14b" autocomplete="off" required>
+          </label>
+          <button type="submit" class="primary-btn">모델 등록</button>
+          <div id="llm-error" class="form-error" hidden></div>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>등록된 모델</h2>
+        <div id="llm-list" class="model-list"></div>
+      </div>
+    </main>
+
+    <main id="agent-view" class="view narrow" hidden>
+      <div class="panel">
+        <h2>에이전트별 모델 지정</h2>
+        <p class="hint">Planner, Persona는 추론 품질이 중요하므로 성능이 좋은 모델을 사용하는 걸 추천합니다.</p>
+        <div class="agent-row">
+          <label>Planner</label>
+          <select id="agent-planner"></select>
+        </div>
+        <div class="agent-row">
+          <label>Persona</label>
+          <select id="agent-persona"></select>
+        </div>
+        <div class="agent-row">
+          <label>Memory</label>
+          <select id="agent-memory"></select>
+        </div>
+        <button type="button" class="primary-btn" onclick="saveAgents()">저장</button>
+        <div id="agent-saved" class="form-ok" hidden>저장되었습니다.</div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
