@@ -12,7 +12,7 @@ def start_shell(session_id):
 
     master_fd, slave_fd = pty.openpty()
     proc = subprocess.Popen(
-        ["/bin/bash"],
+        ["/bin/sh"],
         stdin=slave_fd,
         stdout=slave_fd,
         stderr=slave_fd,

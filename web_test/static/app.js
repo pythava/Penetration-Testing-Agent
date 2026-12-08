@@ -21,8 +21,13 @@ const ICONS = {
   crosshair: '<circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/>',
   info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
   search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
-  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'
+  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  paperclip: '<path d="M16 11.5V7a4 4 0 0 0-8 0v10a2.5 2.5 0 0 0 5 0V9"/>'
 };
+
+// 업로드 허용 최대 용량 (서버/클라이언트 쪽 MAX_UPLOAD_BYTES와 맞춰둠)
+const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
+let pendingFile = null;
 
 function svg(name) {
   return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
@@ -53,9 +58,19 @@ const OTHER_BRANCH = { cls: 'b-other', icon: 'branch' };
 /* ---------- chat ---------- */
 function buildUser(entry) {
   const msg = el('div', 'msg user');
-  const bubble = el('div', 'bubble');
-  bubble.textContent = entry.text;
-  msg.appendChild(bubble);
+  if (entry.file_name) {
+    const chip = el('div', 'msg-file-chip');
+    chip.innerHTML = svg('paperclip');
+    const name = el('span');
+    name.textContent = entry.file_name;
+    chip.appendChild(name);
+    msg.appendChild(chip);
+  }
+  if (entry.text) {
+    const bubble = el('div', 'bubble');
+    bubble.textContent = entry.text;
+    msg.appendChild(bubble);
+  }
   return msg;
 }
 
@@ -521,16 +536,59 @@ function handleChatKey(e) {
   }
 }
 
+function readFileAsDataURL(file) {
+  return new Promise(function(resolve, reject) {
+    const reader = new FileReader();
+    reader.onload = function() { resolve(reader.result); };
+    reader.onerror = function() { reject(reader.error); };
+    reader.readAsDataURL(file);
+  });
+}
+
+function onChatFileSelected(e) {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  if (f.size > MAX_UPLOAD_BYTES) {
+    alert('파일이 너무 큽니다 (최대 ' + Math.floor(MAX_UPLOAD_BYTES / 1024 / 1024) + 'MB).');
+    e.target.value = '';
+    return;
+  }
+  pendingFile = f;
+  $('chat-file-name').textContent = f.name;
+  $('chat-file-chip').hidden = false;
+}
+
+function clearChatFile() {
+  pendingFile = null;
+  $('chat-file').value = '';
+  $('chat-file-chip').hidden = true;
+}
+
 async function sendChat() {
   const input = $('chat-input');
   const message = input.value.trim();
-  if (!message) return;
+  const file = pendingFile;
+  if (!message && !file) return;
   input.value = '';
+
+  const payload = { message: message };
+  if (file) {
+    try {
+      const dataUrl = await readFileAsDataURL(file);
+      payload.file = { filename: file.name, data_b64: dataUrl.split(',', 2)[1] || '' };
+    } catch (err) {
+      console.error('파일 읽기 실패:', err);
+      alert('파일을 읽는 중 오류가 발생했습니다.');
+      return;
+    }
+  }
+  clearChatFile();
+
   try {
     await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: message })
+      body: JSON.stringify(payload)
     });
   } catch (err) {
     console.error('sendChat error:', err);
@@ -562,6 +620,7 @@ function connectSocket() {
 }
 
 window.addEventListener('resize', measureAllFolds);
+$('chat-file').addEventListener('change', onChatFileSelected);
 fillIcons();
 buildLegend();
 connectSocket();

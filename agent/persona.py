@@ -13,7 +13,7 @@ from web_test.client_test import put_agent_bot, read_input, get_agent_config
 
 import json
 
-def persona_agent_main(persona_content, goal_id=None, persona_id=None):
+def persona_agent_main(persona_content, goal_id=None, persona_id=None, workdir=None):
     persona_model_name = get_agent_config("persona")["model_name"]
 
     if not persona_id:
@@ -57,7 +57,7 @@ def persona_agent_main(persona_content, goal_id=None, persona_id=None):
 
                 if persona_response_tools == "bash":
                     persona_response_timeout = response_persona_content.get("timeout")
-                    return_result_bash_tool = bash.bash_main(persona_response_input, int(persona_response_timeout))
+                    return_result_bash_tool = bash.bash_main(persona_response_input, int(persona_response_timeout), workdir=workdir)
 
                     print(f"Result bash tools : {return_result_bash_tool}\n")
                     put_agent_bot(f"{return_result_bash_tool}\n", "tool")

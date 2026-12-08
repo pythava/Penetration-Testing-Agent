@@ -19,7 +19,16 @@
     <main id="chat-view" class="view narrow">
       <div id="chat-log" class="log"></div>
       <div class="composer">
-        <input type="text" id="chat-input" placeholder="메시지 입력" autocomplete="off" onkeydown="handleChatKey(event)">
+        <input type="file" id="chat-file" hidden>
+        <button type="button" class="attach" onclick="document.getElementById('chat-file').click()" aria-label="파일 첨부"><span data-icon="paperclip"></span></button>
+        <div class="composer-main">
+          <div id="chat-file-chip" class="file-chip" hidden>
+            <span data-icon="paperclip"></span>
+            <span id="chat-file-name"></span>
+            <button type="button" class="file-chip-remove" onclick="clearChatFile()" aria-label="첨부 취소">×</button>
+          </div>
+          <input type="text" id="chat-input" placeholder="메시지 입력" autocomplete="off" onkeydown="handleChatKey(event)">
+        </div>
         <button type="button" class="send" onclick="sendChat()" aria-label="전송"><span data-icon="send"></span></button>
       </div>
     </main>

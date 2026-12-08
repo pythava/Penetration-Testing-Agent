@@ -1,10 +1,12 @@
 import subprocess
+from pathlib import Path
 
-def bash_main(command, timeout):
+def bash_main(command, timeout, work_dir):
     try:
         proc = subprocess.run(
             command,
             shell=True,
+            cwd=str(work_dir),
             capture_output=True,
             text=True,
             timeout=timeout,

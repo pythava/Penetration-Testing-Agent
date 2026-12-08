@@ -9,8 +9,11 @@ import requests
 
 app = Flask(__name__)
 sock = Sock(app)
+# base64로 부풀려진 업로드 파일(최대 MAX_UPLOAD_BYTES)까지 받을 수 있도록 여유있게 잡음
+app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
 
 CLIENT_INPUT_API = "http://127.0.0.1:5001/api/input"
+MAX_UPLOAD_BYTES = 15 * 1024 * 1024
 
 _LOCAL_ADDRS = ("127.0.0.1", "::1", "::ffff:127.0.0.1")
 
@@ -137,22 +140,43 @@ def index():
   return render_template("index.html")
 
 
-def _forward_to_client(msg: str):
+def _forward_to_client(msg: str, file_payload=None):
+  payload = {"message": msg}
+  if file_payload:
+    payload["file"] = file_payload
   try:
-    requests.post(CLIENT_INPUT_API, json={"message": msg}, timeout=3)
+    # 파일이 실릴 수 있어서 순수 텍스트보다 넉넉한 timeout
+    requests.post(CLIENT_INPUT_API, json=payload, timeout=10)
   except requests.RequestException:
     pass
 
 
 @app.route("/api/chat", methods=["POST"])
 def api_chat():
-  msg = ((request.get_json(silent=True) or {}).get("message") or "").strip()
-  if msg:
+  data = request.get_json(silent=True) or {}
+  msg = (data.get("message") or "").strip()
+
+  file_payload = None
+  file_data = data.get("file")
+  if isinstance(file_data, dict):
+    filename = (file_data.get("filename") or "").strip()
+    data_b64 = file_data.get("data_b64") or ""
+    if filename and data_b64:
+      # 디코딩 전에 base64 길이로 원본 크기를 먼저 추정해서 과도하게 큰 파일을 거절
+      if len(data_b64) * 3 / 4 > MAX_UPLOAD_BYTES:
+        return jsonify({"ok": False, "error": "파일이 너무 큽니다 (최대 15MB)."}), 400
+      file_payload = {"filename": filename, "data_b64": data_b64}
+
+  if msg or file_payload:
     entry = {"sender": "User", "text": msg}
+    if file_payload:
+      entry["file_name"] = file_payload["filename"]
     chat_history.append(entry)
     broadcast_chat(entry)
     # 클라이언트 전달은 백그라운드로 처리 (응답 지연이 UI에 영향 없도록)
-    threading.Thread(target=_forward_to_client, args=(msg,), daemon=True).start()
+    threading.Thread(
+        target=_forward_to_client, args=(msg, file_payload), daemon=True
+    ).start()
   return jsonify({"ok": True})
 
 

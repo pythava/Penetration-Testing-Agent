@@ -9,9 +9,15 @@ from monitor.logger import logging
 from web_test.client_test import put_agent_bot, read_input, get_agent_config
 
 import json
+from datetime import date
+import random
+import string
 
 def main():
     planner_model_name = get_agent_config("planner")["model_name"]
+    chars = string.ascii_lowercase + string.digits
+    random_dir = ''.join(random.choices(chars, k=7))
+    workdir = f"./workdir/{date.today()}_{random_dir}"
 
     logging("모의해킹 에이전트가 실행되었습니다")
 
@@ -21,7 +27,7 @@ def main():
 
     while True:
         #user_input = input(f"{planner_model_name}> ")
-        user_input = read_input()
+        user_input = read_input(workdir)
         print(user_input)
         logging(f"유저가 Planner를 호출합니다 | User -> Planner : {user_input}")
         print("\n")
@@ -61,7 +67,7 @@ def main():
                     print(f"{planner_model_name}-Planner Calling Persona : {planner_response_action} | {planner_response_input}\n")
                     put_agent_bot(f"{planner_response_action} | {planner_response_input}\n", "persona")
                     logging(f"Planner가 persona 에이전트를 호출했습니다 : {planner_response_input}")
-                    response_persona_agent = persona_agent_main(planner_response_input, current_goal_id)
+                    response_persona_agent = persona_agent_main(planner_response_input, current_goal_id, workdir=workdir)
                     planner_messages.append({"role": "user", "content": f"[persona agent result] : {response_persona_agent}"})
                     logging(f"Planner의 persona 에이전트 호출 결과 : {response_persona_agent}")
                 else:

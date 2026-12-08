@@ -30,6 +30,7 @@ tools를 호출할때 tool에는 사용할 도구 이름, input에는 해당 도
 - python_run : input에 전달받은 python 구문을 실행함 (복잡한 웹 요청, 반복 요청 등등 python으로 실행하고싶은 상황에서는 python_run을 사용해라)
 - interactive_shell : ssh, sudo, 대화형 프롬프트(yes/no, 비밀번호 입력 등)처럼 상호작용 입력이 필요한 명령어를 실행할 수 있는 지속형 /bin/bash 터미널입니다. input에 전달받은 값을 쉘에 입력해서 stdout을 리턴합니다
 이때 interactive_shell을 호출한뒤 나온 결과를 분석하고 현재 결과에 맞는 입력값을 다시 interactive_shell로 전달하시오 (예: password: 라면 interactive_shell로 비밀번호를 전달하기)
+interactive_shell은 무조건 응답에 따른 입력이 필요할때만 사용하고 단일 명령어를 실행할때는 bash를 사용할것
 
 memory를 호출할때는 저장할 정보, 조회할 정보 등등을 자세하게 input에 전달하라.
 대화중 타겟, 목표, 힌트, 알아낸것이 있다면 무조건 바로 memory에게 그 값을 전달하라
@@ -54,7 +55,7 @@ tools 사용은 절대 금지된다.
 저장 형식:
 - Goal: [사용자가 말한 목표]
 - Target: [사용자가 말한 대상]
-- Hint: [작업중 찾아낸 불확실하지만 가능성 있는 정보]
+- Hint: [이 정보가 의미있을지 확실하진 않은 정보 (예: 계정정보, 예측, 유저가 전달한 각종 정보들)]
 - Finding: [작업중 찾아낸 의미있는 값]
 을 각각 별도의 memory action으로 전달하라.
 """
